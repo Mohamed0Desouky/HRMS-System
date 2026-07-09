@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة تحكم عقود الموظفين | تقرير تنفيذي</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700&display=swap');
+
+:root{
+  --navy-950:#040a1a;
+  --navy-900:#0a1530;
+  --navy-800:#101f45;
+  --navy-700:#182b5c;
+  --gold:#d9b26a;
+  --gold-soft:#e8cd9a;
+  --ink:#eef2fb;
+  --ink-dim:#9fb0d1;
+  --glass-border:rgba(255,255,255,0.10);
+  --green:#34d399;
+  --yellow:#eab308;
+  --orange:#f97316;
+  --red:#ef4444;
+  --black-status:#64748b;
+  --gray:#7c8aa8;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:'Tajawal','Cairo',sans-serif;
+  background:
+    radial-gradient(circle at 15% 0%, rgba(217,178,106,0.08), transparent 40%),
+    radial-gradient(circle at 85% 10%, rgba(52,211,153,0.06), transparent 35%),
+    linear-gradient(160deg, var(--navy-950) 0%, var(--navy-900) 45%, #071129 100%);
+  color:var(--ink);
+  min-height:100vh;
+  padding:0 0 60px 0;
+}
+h1,h2,h3,h4{font-family:'Cairo',sans-serif;margin:0;}
+.wrap{max-width:1320px;margin:0 auto;padding:22px 24px 0;}
+
+/* ===== Header ===== */
+.topbar{
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:16px;
+  padding-bottom:20px;border-bottom:1px solid var(--glass-border);
+}
+.brand{display:flex;align-items:center;gap:14px;}
+.brand-badge{
+  width:52px;height:52px;border-radius:14px;
+  background:linear-gradient(135deg,var(--gold),#a97e3f);
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;font-weight:900;color:var(--navy-950);
+  box-shadow:0 6px 20px rgba(217,178,106,0.35);
+}
+.brand h1{font-size:22px;font-weight:800;letter-spacing:.2px;}
+.brand p{margin:2px 0 0;color:var(--ink-dim);font-size:13px;}
+.top-actions{display:flex;gap:10px;flex-wrap:wrap;}
+.btn{
+  border:1px solid var(--glass-border);
+  background:rgba(255,255,255,0.05);
+  color:var(--ink);
+  padding:10px 16px;border-radius:10px;
+  font-family:'Tajawal',sans-serif;font-size:13.5px;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;gap:8px;
+  transition:.2s;
+}
+.btn:hover{background:rgba(255,255,255,0.10);transform:translateY(-1px);}
+.btn.gold{background:linear-gradient(135deg,var(--gold),#b9924f);color:var(--navy-950);border:none;}
+.btn.gold:hover{filter:brightness(1.08);}
+.btn.danger{color:#fca5a5;border-color:rgba(239,68,68,0.3);}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.select-btn{
+  border:1px solid var(--glass-border);
+  background:rgba(255,255,255,0.05);
+  color:var(--ink);
+  padding:10px 14px;border-radius:10px;
+  font-family:'Tajawal',sans-serif;font-size:13px;font-weight:700;
+  cursor:pointer;
+}
+#modeNote{display:none;}
+
+/* ===== Tabs ===== */
+.tabs{
+  display:flex;gap:6px;margin:22px 0 24px;flex-wrap:wrap;
+  background:rgba(255,255,255,0.03);
+  border:1px solid var(--glass-border);
+  padding:6px;border-radius:14px;width:fit-content;
+}
+.tab-btn{
+  padding:10px 20px;border-radius:10px;border:none;background:transparent;
+  color:var(--ink-dim);font-family:'Cairo',sans-serif;font-weight:700;font-size:14px;cursor:pointer;
+  transition:.2s;
+}
+.tab-btn.active{background:linear-gradient(135deg,var(--navy-700),var(--navy-800));color:var(--gold-soft);box-shadow:0 4px 14px rgba(0,0,0,0.3);}
+
+.view{display:none;}
+.view.active{display:block;animation:fadeIn .35s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+/* ===== Glass card ===== */
+.glass{
+  background:rgba(255,255,255,0.045);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--glass-border);
+  border-radius:18px;
+  box-shadow:0 8px 30px rgba(0,0,0,0.25);
+}
+
+/* ===== KPI Cards ===== */
+.kpi-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;
+}
+@media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:600px){.kpi-grid{grid-template-columns:1fr;}}
+.kpi{
+  padding:20px;position:relative;overflow:hidden;
+}
+.kpi::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg, rgba(255,255,255,0.05), transparent 60%);
+  pointer-events:none;
+}
+.kpi .icon{
+  width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+  font-size:20px;margin-bottom:14px;
+}
+.kpi .label{color:var(--ink-dim);font-size:13px;font-weight:500;margin-bottom:6px;}
+.kpi .value{font-size:32px;font-weight:900;font-family:'Cairo',sans-serif;color:var(--ink);}
+.kpi .sub{font-size:12px;color:var(--ink-dim);margin-top:4px;}
+
+.kpi.c-blue .icon{background:rgba(96,165,250,0.15);color:#60a5fa;}
+.kpi.c-purple .icon{background:rgba(167,139,250,0.15);color:#a78bfa;}
+.kpi.c-green .icon{background:rgba(52,211,153,0.15);color:var(--green);}
+.kpi.c-black .icon{background:rgba(100,116,139,0.2);color:#cbd5e1;}
+.kpi.c-yellow .icon{background:rgba(234,179,8,0.15);color:var(--yellow);}
+.kpi.c-orange .icon{background:rgba(249,115,22,0.15);color:var(--orange);}
+.kpi.c-red .icon{background:rgba(239,68,68,0.15);color:var(--red);}
+.kpi.c-gold .icon{background:rgba(217,178,106,0.18);color:var(--gold-soft);}
+
+/* ===== Section headers ===== */
+.section-title{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;margin:28px 0 14px;flex-wrap:wrap;
+}
+.section-title .left{display:flex;align-items:center;gap:10px;}
+.section-title h2{font-size:18px;font-weight:800;}
+.section-title .dot{width:8px;height:8px;border-radius:50%;background:var(--gold);}
+
+/* ===== Filters ===== */
+.filters{
+  display:flex;gap:10px;flex-wrap:wrap;padding:16px;margin-bottom:18px;
+}
+.filters input, .filters select{
+  background:rgba(255,255,255,0.06);
+  border:1px solid var(--glass-border);
+  color:var(--ink);padding:10px 14px;border-radius:10px;
+  font-family:'Tajawal',sans-serif;font-size:13.5px;min-width:160px;
+}
+.filters input::placeholder{color:var(--ink-dim);}
+.filters input:focus, .filters select:focus{outline:2px solid var(--gold);}
+
+/* ===== Table ===== */
+.table-wrap{overflow-x:auto;border-radius:16px;}
+table{width:100%;border-collapse:collapse;font-size:13.5px;}
+thead th{
+  text-align:right;padding:13px 14px;color:var(--gold-soft);
+  font-family:'Cairo',sans-serif;font-weight:700;font-size:12.5px;
+  background:rgba(255,255,255,0.04);border-bottom:1px solid var(--glass-border);
+  white-space:nowrap;position:sticky;top:0;
+}
+tbody td{padding:12px 14px;border-bottom:1px solid rgba(255,255,255,0.05);color:var(--ink);white-space:nowrap;}
+tbody tr:hover{background:rgba(255,255,255,0.035);}
+
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;
+  font-family:'Tajawal',sans-serif;white-space:nowrap;
+}
+.badge.green{background:rgba(52,211,153,0.15);color:var(--green);}
+.badge.yellow{background:rgba(234,179,8,0.15);color:var(--yellow);}
+.badge.orange{background:rgba(249,115,22,0.15);color:var(--orange);}
+.badge.red{background:rgba(239,68,68,0.15);color:var(--red);}
+.badge.black{background:rgba(100,116,139,0.2);color:#e2e8f0;}
+.badge.gray{background:rgba(124,138,168,0.15);color:var(--gray);}
+
+.reco{font-size:12.5px;font-weight:700;}
+.reco.ok{color:var(--green);}
+.reco.watch{color:var(--orange);}
+.reco.urgent{color:var(--red);}
+.reco.unk{color:var(--gray);}
+
+.row-actions{display:flex;gap:6px;}
+.icon-btn{
+  border:1px solid var(--glass-border);background:rgba(255,255,255,0.04);color:var(--ink);
+  width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;
+}
+.icon-btn:hover{background:rgba(255,255,255,0.1);}
+.icon-btn.del:hover{background:rgba(239,68,68,0.18);color:#fca5a5;}
+
+/* ===== Company cards ===== */
+.company-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;}
+@media(max-width:900px){.company-grid{grid-template-columns:1fr;}}
+.company-card{padding:22px;}
+.company-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;}
+.company-head h3{font-size:18px;font-weight:800;color:var(--gold-soft);}
+.company-head .count{font-size:13px;color:var(--ink-dim);margin-top:4px;}
+.mini-stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.mini-stat{
+  padding:6px 12px;border-radius:9px;background:rgba(255,255,255,0.04);
+  font-size:12px;font-weight:700;display:flex;gap:6px;align-items:center;
+  border:1px solid var(--glass-border);
+}
+.expand-btn{
+  background:none;border:1px solid var(--glass-border);color:var(--gold-soft);
+  padding:8px 14px;border-radius:9px;font-size:12.5px;font-weight:700;cursor:pointer;width:100%;
+  font-family:'Tajawal',sans-serif;
+}
+.expand-btn:hover{background:rgba(255,255,255,0.06);}
+.company-table{display:none;margin-top:14px;}
+.company-table.open{display:block;}
+
+/* ===== Charts ===== */
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+@media(max-width:950px){.chart-grid{grid-template-columns:1fr;}}
+.chart-card{padding:20px;}
+.chart-card h3{font-size:15px;margin-bottom:14px;color:var(--gold-soft);font-weight:700;}
+.chart-box{position:relative;height:280px;}
+.chart-card.full{grid-column:1 / -1;}
+
+/* footer note */
+.footnote{
+  margin-top:26px;padding:16px 18px;font-size:12.5px;color:var(--ink-dim);
+  border-right:3px solid var(--gold);
+}
+.footnote b{color:var(--gold-soft);}
+
+/* ===== Modal ===== */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(4,10,26,0.7);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;z-index:100;padding:20px;
+}
+.modal-overlay.open{display:flex;}
+.modal{
+  width:100%;max-width:440px;padding:26px;
+}
+.modal h3{font-size:17px;margin-bottom:18px;color:var(--gold-soft);}
+.modal label{display:block;font-size:12.5px;color:var(--ink-dim);margin:12px 0 6px;font-weight:700;}
+.modal input, .modal select{
+  width:100%;background:rgba(255,255,255,0.06);border:1px solid var(--glass-border);
+  color:var(--ink);padding:10px 12px;border-radius:9px;font-family:'Tajawal',sans-serif;font-size:13.5px;
+}
+.modal-actions{display:flex;gap:10px;margin-top:22px;}
+.modal-actions .btn{flex:1;justify-content:center;}
+
+/* ===== Toast ===== */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120%);
+  background:var(--navy-800);border:1px solid var(--glass-border);color:var(--ink);
+  padding:13px 22px;border-radius:12px;font-size:13.5px;font-weight:700;z-index:200;
+  box-shadow:0 10px 30px rgba(0,0,0,0.4);transition:transform .3s ease;display:flex;align-items:center;gap:8px;
+}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.toast.error{border-color:rgba(239,68,68,0.4);color:#fca5a5;}
+
+/* ===== Loading overlay ===== */
+#loadingOverlay{
+  position:fixed;inset:0;background:var(--navy-950);z-index:300;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;
+}
+.spinner{width:44px;height:44px;border-radius:50%;border:3px solid rgba(217,178,106,0.2);border-top-color:var(--gold);animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* print */
+@page{ size:A4; margin:14mm; }
+.print-cover{display:none;}
+@media print{
+  body{background:#fff !important;color:#000 !important;}
+  .topbar, .tabs, .filters, .expand-btn, .no-print{display:none !important;}
+  .glass{background:#fff !important;border:1px solid #ccc !important;box-shadow:none !important;color:#000 !important;}
+  .view{display:block !important;}
+  .kpi .value, .company-head h3, .section-title h2{color:#000 !important;}
+  table, th, td{color:#000 !important;font-size:10.5px;}
+  td, th{white-space:normal !important;word-break:break-word;}
+  .table-wrap{overflow-x:visible !important;}
+  .company-table{display:block !important;}
+  .print-all-mode .print-cover{
+    display:block;page-break-after:always;text-align:center;padding:60px 20px;
+  }
+  .print-all-mode .print-cover h1{font-size:26px;color:#0a1530;margin-bottom:16px;}
+  .print-all-mode .print-cover p{font-size:14px;color:#334155;margin:4px 0;}
+  .print-all-mode .view + .view{page-break-before:always;}
+}
+
+::-webkit-scrollbar{height:8px;width:8px;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.15);border-radius:10px;}
+</style>
+</head>
+<body>
+
+<div id="loadingOverlay">
+  <div class="spinner"></div>
+  <div style="color:var(--ink-dim);font-size:13.5px;">جارِ تحميل البيانات المحفوظة...</div>
+</div>
+
+<input type="file" id="fileInput" accept=".xlsx,.xls" style="display:none;">
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-badge">ض</div>
+      <div>
+        <h1>لوحة التحكم التنفيذية لعقود الموظفين</h1>
+        <p id="dateNow">مجموعة شركات ضي — تحديث تلقائي حسب تاريخ اليوم</p>
+        <p id="modeNote">🟢 وضع عرض تفاعلي (بدون حفظ) — نسخة مُصدَّرة للمشاركة</p>
+      </div>
+    </div>
+    <div class="top-actions no-print">
+      <button class="btn owner-only" id="importBtn">📥 استيراد ملف Excel</button>
+      <button class="btn" onclick="exportCSV()">⬇ تصدير Excel (CSV)</button>
+      <button class="btn owner-only" id="exportSnapshotBtn">📤 نسخة تفاعلية للمدير</button>
+      <select class="select-btn" id="reportPeriod">
+        <option value="weekly">تقرير أسبوعي</option>
+        <option value="monthly">تقرير شهري</option>
+      </select>
+      <button class="btn gold" id="fullReportBtn">📄 تقرير PDF شامل</button>
+      <button class="btn" onclick="window.print()">🖨 طباعة الصفحة الحالية</button>
+    </div>
+  </div>
+
+  <div class="tabs no-print">
+    <button class="tab-btn active" data-view="home">الرئيسية</button>
+    <button class="tab-btn" data-view="companies">تقارير الشركات</button>
+    <button class="tab-btn" data-view="employees">الموظفون</button>
+    <button class="tab-btn" data-view="charts">الرسوم البيانية</button>
+  </div>
+
+  <!-- ============ HOME ============ -->
+  <div class="view active" id="view-home">
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="section-title"><div class="left"><span class="dot"></span><h2>عقود تحتاج إجراء عاجل (⚫ منتهية / 🔴 خلال 90 يوم)</h2></div></div>
+    <div class="glass table-wrap">
+      <table>
+        <thead><tr>
+          <th>#</th><th>اسم الموظف</th><th>الشركة</th><th>رقم الهوية/الإقامة</th>
+          <th>تاريخ نهاية العقد</th><th>الأيام المتبقية</th><th>الحالة</th><th>التوصية</th>
+        </tr></thead>
+        <tbody id="urgentTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="footnote">
+      📌 <b>ملاحظة منهجية:</b> الحسابات أعلاه (الأيام المتبقية، الحالة) مبنية حصراً على البيانات المتوفرة فعلياً
+      (الاسم، رقم الهوية/الإقامة، تاريخ انتهاء العقد، الشركة/الفرع). لا يتم افتراض رقم العقد أو نوعه أو تاريخ بدايته أو الجنسية
+      إلا إذا أدخلتها بنفسك عبر شاشة "إضافة موظف". بياناتك محفوظة بشكل خاص مرتبط بحسابك، ولن يطّلع عليها أي مستخدم آخر.
+    </div>
+  </div>
+
+  <!-- ============ COMPANIES ============ -->
+  <div class="view" id="view-companies">
+    <div class="section-title"><div class="left"><span class="dot"></span><h2>تقارير الشركات</h2></div></div>
+    <div class="company-grid" id="companyGrid"></div>
+  </div>
+
+  <!-- ============ EMPLOYEES ============ -->
+  <div class="view" id="view-employees">
+    <div class="section-title">
+      <div class="left"><span class="dot"></span><h2>سجل الموظفين الكامل</h2></div>
+      <button class="btn gold no-print owner-only" id="addEmployeeBtn">+ إضافة موظف</button>
+    </div>
+    <div class="glass filters no-print">
+      <input type="text" id="searchName" placeholder="🔎 بحث باسم الموظف أو رقم الهوية...">
+      <select id="filterCompany"><option value="">كل الشركات</option></select>
+      <select id="filterStatus">
+        <option value="">كل الحالات</option>
+        <option value="active">🟢 ساري</option>
+        <option value="y30">🟡 خلال 30 يوم</option>
+        <option value="y60">🟠 خلال 60 يوم</option>
+        <option value="y90">🔴 خلال 90 يوم</option>
+        <option value="expired">⚫ منتهي</option>
+        <option value="unknown">❔ بيانات غير مكتملة</option>
+      </select>
+    </div>
+    <div class="glass table-wrap">
+      <table>
+        <thead><tr>
+          <th>#</th><th>اسم الموظف</th><th>رقم الهوية/الإقامة</th><th>الشركة</th>
+          <th>تاريخ نهاية العقد</th><th>الأيام المتبقية</th><th>الحالة</th><th>التوصية</th><th class="no-print owner-only" id="actionsHeader">إجراءات</th>
+        </tr></thead>
+        <tbody id="employeeTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ============ CHARTS ============ -->
+  <div class="view" id="view-charts">
+    <div class="section-title"><div class="left"><span class="dot"></span><h2>الرسوم البيانية التنفيذية</h2></div></div>
+    <div class="chart-grid">
+      <div class="glass chart-card"><h3>عدد العقود حسب الشركة/الفرع</h3><div class="chart-box"><canvas id="chartByCompany"></canvas></div></div>
+      <div class="glass chart-card"><h3>توزيع العقود حسب الحالة</h3><div class="chart-box"><canvas id="chartByStatus"></canvas></div></div>
+      <div class="glass chart-card full"><h3>عدد العقود المنتهية / التي ستنتهي حسب الشهر</h3><div class="chart-box"><canvas id="chartByMonth"></canvas></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Add/Edit Modal ===== -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="glass modal">
+    <h3 id="modalTitle">إضافة موظف جديد</h3>
+    <input type="hidden" id="modalRecordId">
+    <label>اسم الموظف *</label>
+    <input type="text" id="modalName" placeholder="الاسم الكامل">
+    <label>رقم الهوية / الإقامة</label>
+    <input type="text" id="modalId" placeholder="رقم الهوية أو الإقامة (اختياري)">
+    <label>الشركة / الفرع *</label>
+    <input type="text" id="modalCompany" list="companyList" placeholder="اسم الشركة أو الفرع">
+    <datalist id="companyList"></datalist>
+    <label>تاريخ نهاية العقد *</label>
+    <input type="date" id="modalEndDate">
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">إلغاء</button>
+      <button class="btn gold" onclick="saveModal()">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+window.HRMS = window.HRMS || {};
+
+// ================================================================
+// HRMS.Data — static/reference constants (unchanged values)
+// ================================================================
+HRMS.Data = {};
+HRMS.Data.DEFAULT_EMPLOYEES = /*DATA_START*/[{"seq": 1, "name": "UMAR FAROOQ KHATTAKMUHAMMAD FAROOQ KHATTAK", "id": 2537543585, "end_date": "2026-11-25", "notice_date": "2026-09-26", "last_update": "اخر تحديث 27/11/2025", "company": "ضي الرئيسية"}, {"seq": 2, "name": "YASIR ALI GHAFFAR ABDULGHAFFAR", "id": 2325330922, "end_date": "2026-11-25", "notice_date": "2026-09-26", "last_update": "اخر تحديث 27/11/2025", "company": "ضي الرئيسية"}, {"seq": 3, "name": "سعد محمد ابراهيم شريف", "id": 2076537568, "end_date": "2026-11-25", "notice_date": "2026-09-26", "last_update": "اخر  تحديث27/11/2025", "company": "ضي الرئيسية"}, {"seq": 4, "name": "MOHAMMAD AMIR HOSSAIN", "id": 2419090242, "end_date": "2027-05-28", "notice_date": "2027-03-29", "last_update": "اخر  تحديث  19/06/2026", "company": "ضي الرئيسية"}, {"seq": 5, "name": "AKHTAR RAZA SAMSUDEEN", "id": 2569385715, "end_date": "2027-05-05", "notice_date": "2027-03-06", "last_update": "اخر تحديث 06/05/2026", "company": "فرع ضي"}, {"seq": 6, "name": "AKLAS TOFAZZOL HOSSAIN O", "id": 2231611407, "end_date": "2027-02-10", "notice_date": "2026-12-12", "last_update": "اخر تحديث 27/02/2026", "company": "فرع ضي"}, {"seq": 7, "name": "BARKAT ALI FARUKA KHAN", "id": 2459437915, "end_date": "2027-01-02", "notice_date": "2026-11-03", "last_update": "اخر تحديث 07/01/2026", "company": "فرع ضي"}, {"seq": 8, "name": "MARK ANTHONY GARCIA DANGCA", "id": 2387092303, "end_date": "2026-11-05", "notice_date": "2026-09-06", "last_update": "اخر تحديث 10/11/2025", "company": "فرع ضي"}, {"seq": 9, "name": "MUHAMMAD NASEERMUHAMMAD NAZEER", "id": 2474504780, "end_date": "2027-01-18", "notice_date": "2026-11-19", "last_update": "اخر تحديث 19/01/2026", "company": "فرع ضي"}, {"seq": 10, "name": "REHAB SALEH FAROOQUI SYED FAKHRE ZAMAN FAROOQUI", "id": 2527506154, "end_date": "2027-05-29", "notice_date": "2027-03-30", "last_update": "اخر تحديث 30/05/2026", "company": "فرع ضي"}, {"seq": 11, "name": "SYED RAHEEL QAMAR SYEDSHAKEEL AHMED", "id": 2530430624, "end_date": "2026-12-16", "notice_date": "2026-10-17", "last_update": "اخر تحديث 12/01/2026", "company": "فرع ضي"}, {"seq": 12, "name": "ادهم محمد كامل ابو وافيه", "id": 2572830871, "end_date": "2027-05-29", "notice_date": "2027-03-30", "last_update": "اخر تحديث 30/05/2026", "company": "فرع ضي"}, {"seq": 13, "name": "اكرامى ابراهيم الدسوقى الزيات", "id": 2565400153, "end_date": "2027-04-30", "notice_date": "2027-03-01", "last_update": "اخر تحديث 01/05/2026", "company": "فرع ضي"}, {"seq": 14, "name": "عثمان عبدالوهاب عثمان احمد", "id": 2407300470, "end_date": "2026-10-21", "notice_date": "2026-08-22", "last_update": "اخر تحديث 10/11/2025", "company": "فرع ضي"}, {"seq": 15, "name": "عمرو محمد احمد الحسيني", "id": 2465680029, "end_date": "2026-10-10", "notice_date": "2026-08-11", "last_update": "اخر تحديث 03/11/2025", "company": "فرع ضي"}, {"seq": 16, "name": "محمود ابراهيم محمود الجمل", "id": 2477093351, "end_date": "2026-08-07", "notice_date": "2026-06-08", "last_update": "اخر تحديث 06/11/2025", "company": "فرع ضي"}, {"seq": 17, "name": "مصطفى عبدالعظيم مصطفى عبدالعظيم", "id": 2595950060, "end_date": "2027-01-27", "notice_date": "2026-11-28", "last_update": "اخر تحديث 14/01/2026", "company": "فرع ضي"}, {"seq": 18, "name": "احمد محمد محمود قنبر", "id": 2589359120, "end_date": "2026-11-11", "notice_date": "2026-09-12", "last_update": "اخر تحديث 13/12/2025", "company": "فرع ضي"}, {"seq": 19, "name": "AZIZUL ASADUR ZAMAN", "id": 2464553631, "end_date": "2027-02-19", "notice_date": "2026-12-21", "last_update": "اخر تحديث 02/05/2026", "company": "شركة مدن"}, {"seq": 20, "name": "FARUQ HASAN", "id": 2514759626, "end_date": "2027-02-28", "notice_date": "2026-12-30", "last_update": "اخر تحديث 03/03/2026", "company": "شركة جسر"}, {"seq": 21, "name": "HALIM RAMIZ UDDIN", "id": 2561308970, "end_date": "2026-07-13", "notice_date": "2026-05-14", "last_update": "30/11/2025 اخر تحديث ", "company": "شركة جسر"}, {"seq": 22, "name": "KALIM AHMAD ANSARI", "id": 2477314997, "end_date": "2026-06-25", "notice_date": "2026-04-26", "last_update": "اخر تحديث 29/10/2025", "company": "شركة جسر"}, {"seq": 23, "name": "MD ASHIQUR RAHMAN", "id": 2515119010, "end_date": "2026-08-29", "notice_date": "2026-06-30", "last_update": "اخر تحديث 30/11/2025", "company": "شركة جسر"}, {"seq": 24, "name": "MD SAYED SHEIKH", "id": 2525513624, "end_date": "2026-07-30", "notice_date": "2026-05-31", "last_update": "اخر تحديث 03/11/2025", "company": "شركة جسر"}, {"seq": 25, "name": "MOHAMMAD KALEEMMOHAMMAD YAKOOB", "id": 2521132023, "end_date": "2026-06-29", "notice_date": "2026-04-30", "last_update": "اخر تحديث 30/11/2025", "company": "شركة جسر"}, {"seq": 26, "name": "MOHAMMAD ZAID", "id": 2510269729, "end_date": "2026-09-07", "notice_date": "2026-07-09", "last_update": "اخر تحديث 30/11/2025", "company": "شركة جسر"}, {"seq": 27, "name": "MOHIBUL MOLLIK", "id": 2514759758, "end_date": "2027-02-27", "notice_date": "2026-12-29", "last_update": "اخر تحديث 03/03/2026", "company": "شركة جسر"}, {"seq": 28, "name": "NADEEM NADEEM ABDUL MAJEED", "id": 2407569587, "end_date": "2026-09-29", "notice_date": "2026-07-31", "last_update": "اخر تحديث 30/11/2025", "company": "شركة جسر"}, {"seq": 29, "name": "SALMAN MOHAMMADMAKHABULSAB", "id": 2525119273, "end_date": "2026-07-31", "notice_date": "2026-06-01", "last_update": "اخر تحديث 18/04/2026", "company": "فرع ضي"}, {"seq": 30, "name": "SYED HASSAN ALI SYED NUSRATALI", "id": 2494913870, "end_date": "2027-01-17", "notice_date": "2026-11-18", "last_update": "اخر تحديث 18/01/2026", "company": "ضي الرئيسية"}, {"seq": 31, "name": "BORHAN JOYNAL ABDEDIN", "id": 2592269829, "end_date": "2027-01-25", "notice_date": "2026-11-26", "last_update": "اخر تحديث 29/01/2026", "company": "شركة جسر"}, {"seq": 32, "name": "عبدالله محمود نجيب زردق", "id": 2624318057, "end_date": "2026-12-12", "notice_date": "2026-10-13", "last_update": "اخر تحديث 23/01/2026", "company": "شركة جسر"}, {"seq": 33, "name": "اشرف عبدالرحمن بشير محمد", "id": 2356426722, "end_date": "2027-05-22", "notice_date": "2027-03-23", "last_update": "اخر تحديث 12/06/2026", "company": "شركة جسر"}, {"seq": 34, "name": "حماده سيد عوض ابوالنور", "id": 2526052358, "end_date": "2027-05-07", "notice_date": "2027-03-08", "last_update": "اخر تحديث 21/05/2026", "company": "شركة جسر"}, {"seq": 35, "name": "عادل على عبدالرازق ابراهيم", "id": 2375785264, "end_date": "2027-01-21", "notice_date": "2026-11-22", "last_update": "اخر تحديث 31/01/2026", "company": "ضي الرئيسية"}, {"seq": 36, "name": "على ناصر محمود عبدالله", "id": 2580365548, "end_date": "2026-10-12", "notice_date": "2026-08-13", "last_update": "اخر تحديث 30/11/2025", "company": "شركة جسر"}, {"seq": 37, "name": "محمد سليم حسين محمود", "id": 2306386349, "end_date": "2026-07-23", "notice_date": "2026-05-24", "last_update": "اخر تحديث 09/11/2025", "company": "شركة جسر"}, {"seq": 38, "name": "محمود رضا محمد هنيدي", "id": 2510032481, "end_date": "2027-03-30", "notice_date": "2027-01-29", "last_update": "اخر تحديث 02/04/2026", "company": "شركة جسر"}, {"seq": 39, "name": "محمود عبدالحميد مصطفى عبدالعظيم", "id": 2516051741, "end_date": "2027-05-30", "notice_date": "2027-03-31", "last_update": "اخر تحديث 04/06/2026", "company": "شركة جسر"}, {"seq": 40, "name": "مصطفى على ضيف الله عبدالناظر", "id": 2587149903, "end_date": "2026-12-10", "notice_date": "2026-10-11", "last_update": "اخر تحديث 10/02/2026", "company": "شركة جسر"}, {"seq": 41, "name": "هلال محمد هلال ابراهيم", "id": 2587149903, "end_date": "2026-09-27", "notice_date": "2026-07-29", "last_update": "اخر تحديث 28/10/2025", "company": "شركة جسر"}, {"seq": 42, "name": "احمد عبدالعظيم مصطفى عبدالعظيم", "id": 2401679234, "end_date": "2027-01-21", "notice_date": "2026-11-22", "last_update": "اخر تحديث  31/01/2026", "company": "شركة جسر"}, {"seq": 43, "name": "عبدالوهاب على عبدالوهاب عيسي", "id": 2488660230, "end_date": "2027-02-01", "notice_date": "2026-12-03", "last_update": "اخر تحديث 03/02/2026", "company": "فرع ضي"}, {"seq": 44, "name": "عمار حسن عوض محمد", "id": 2494122217, "end_date": "2026-07-10", "notice_date": "2026-05-11", "last_update": "اخر تحديث 04/04/2026", "company": "فرع ضي"}, {"seq": 45, "name": "خليل ممدوح خليل سلامه", "id": 2412022390, "end_date": "2027-01-21", "notice_date": "2026-11-22", "last_update": "اخر تحديث 31/01/2026", "company": "شركة جسر"}, {"seq": 46, "name": "محمود السيد حسن دياب", "id": 2536160530, "end_date": "2026-12-09", "notice_date": "2026-10-10", "last_update": "اخر تحديث 10/03/2026", "company": "فرع ضي"}, {"seq": 47, "name": "احمد ابوسمره محمود محمد", "id": 2582179087, "end_date": "2027-02-06", "notice_date": "2026-12-08", "last_update": "اخر تحديث 10/02/2026", "company": "شركة مدن"}, {"seq": 48, "name": "حسام كمال عبدالرحمن السروجي", "id": 2549262547, "end_date": "2026-08-30", "notice_date": "2026-07-01", "last_update": "اخر تحديث 02/11/2025", "company": "شركة مدن"}, {"seq": 49, "name": "حسن السيد حسين الجمل", "id": 2578354934, "end_date": "2027-05-01", "notice_date": "2027-03-02", "last_update": "اخر تحديث 02/05/2026", "company": "شركة مدن"}, {"seq": 50, "name": "عبده عبدالفتاح حامد احمد", "id": 2578355022, "end_date": "2027-05-01", "notice_date": "2027-03-02", "last_update": "اخر تحديث 02/05/2026", "company": "شركة مدن"}, {"seq": 51, "name": "على شعبان على دخيل", "id": 2563333646, "end_date": "2026-12-19", "notice_date": "2026-10-20", "last_update": "اخر تحديث 22/12/2025", "company": "شركة مدن"}, {"seq": 52, "name": "محمود مصطفى حسين الشرقاوى", "id": 2582395022, "end_date": "2026-12-02", "notice_date": "2026-10-03", "last_update": "اخر تحديث 04/12/2025", "company": "شركة مدن"}, {"seq": 53, "name": "محمود مبروك عبدالرؤف الشرقاوي", "id": 2541319345, "end_date": "2027-03-02", "notice_date": "2027-01-01", "last_update": "اخر تحديث 19/03/2026", "company": "شركة جسر"}, {"seq": 54, "name": "محمد دسوقي محمود عبدالصمد", "id": 2615267107, "end_date": "2027-02-15", "notice_date": "2026-12-17", "last_update": "اخر تحديث 16/02/2026", "company": "فرع ضي"}, {"seq": 55, "name": "احمد صلاح الدين فرغلي محمد", "id": 2621691146, "end_date": "2027-02-13", "notice_date": "2026-12-15", "last_update": "اخر تحديث 14/02/2026", "company": "فرع ضي"}, {"seq": 56, "name": "محمد عبالفتاح محمود الجبالي", "id": null, "end_date": null, "notice_date": null, "last_update": null, "company": "غير محدد"}, {"seq": 57, "name": "ايهاب احمد معوض الحمصي", "id": 2559927443, "end_date": "2027-02-13", "notice_date": "2026-12-15", "last_update": "اخر تحديث 14/02/2026", "company": "فرع ضي"}, {"seq": 58, "name": "محمد طه احمد العيان", "id": 2633629494, "end_date": "2028-03-21", "notice_date": "2028-01-21", "last_update": "اخر تحديث 04/04/2026", "company": "فرع ضي"}, {"seq": 59, "name": "احمد حسن عبدالغني عبدالشافي", "id": 2637436599, "end_date": "2028-04-18", "notice_date": "2028-02-18", "last_update": "اخر تحديث 16/05/2026", "company": "فرع ضي"}, {"seq": 60, "name": "عمرو عزت  السيد ابراهيم", "id": 2637496502, "end_date": "2028-05-10", "notice_date": "2028-03-11", "last_update": "اخر تحديث 21/05/2026", "company": "فرع ضي"}, {"seq": 61, "name": "محمد صالح عبدالغني محمد", "id": 2512984713, "end_date": "2027-02-19", "notice_date": "2026-12-21", "last_update": "اخر تحديث 10/06/2026", "company": "شركة مدن"}, {"seq": 62, "name": "محمد السعيد محمد الضبع", "id": 2608497232, "end_date": "2027-02-19", "notice_date": "2026-12-21", "last_update": "اخر تحديث 20/06/2026", "company": "شركة مدن"}, {"seq": 63, "name": "احمد هشام احمد شومان", "id": 2587643210, "end_date": "2026-12-22", "notice_date": "2026-10-23", "last_update": "اخر تحديث 23/01/2026", "company": "شركة نبع"}, {"seq": 64, "name": "عماد سعد محمد ابراهيم", "id": 2593807155, "end_date": "2027-05-17", "notice_date": "2027-03-18", "last_update": "اخر تحديث 02/07/2026", "company": "فرع ضي"}, {"seq": 65, "name": "عبدالعزيز احمد احمد عبادي", "id": 2366612311, "end_date": "2027-06-25", "notice_date": "2027-04-26", "last_update": "اخر تحديث 26/06/2026", "company": "فرع ضي"}, {"seq": 66, "name": "عبده ابراهيم عبده الصيفي", "id": 2639785639, "end_date": "2028-06-05", "notice_date": "2028-04-06", "last_update": "اخر تحديث 05/07/2026", "company": "فرع ضي"}, {"seq": 67, "name": "احمد يحيا عبيد شنهاب", "id": 2626189993, "end_date": "2027-06-25", "notice_date": "2027-04-26", "last_update": "اخر تحديث 26/06/2026", "company": "فرع ضي"}]/*DATA_END*/;
+
+HRMS.Data.STORAGE_KEY = 'hr-contracts-employees-v1';
+HRMS.Data.STORAGE_AVAILABLE = (typeof window.storage !== 'undefined' && window.storage !== null);
+
+HRMS.Data.STATUS_META = {
+  active:  {label:'ساري',                 emoji:'🟢', color:'green'},
+  y30:     {label:'ينتهي خلال 30 يوم',     emoji:'🟡', color:'yellow'},
+  y60:     {label:'ينتهي خلال 60 يوم',     emoji:'🟠', color:'orange'},
+  y90:     {label:'ينتهي خلال 90 يوم',     emoji:'🔴', color:'red'},
+  expired: {label:'منتهي',                 emoji:'⚫', color:'black'},
+  unknown: {label:'بيانات غير مكتملة',      emoji:'❔', color:'gray'}
+};
+
+// ================================================================
+// HRMS.State — shared mutable state (single source, replaces old globals)
+// ================================================================
+HRMS.State = {
+  EDIT_MODE: HRMS.Data.STORAGE_AVAILABLE,
+  EMPLOYEES: [],      // enriched, working copy
+  companies: [],
+  rawRecords: [],
+  chartsInit: false,
+  chartInstances: []
+};
+
+// ================================================================
+// HRMS.Utils — small stateless helpers
+// ================================================================
+HRMS.Utils = {};
+HRMS.Utils.todayMid = function(){ const d=new Date(); d.setHours(0,0,0,0); return d; };
+HRMS.Utils.uid = function(){ return 'e_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,8); };
+HRMS.Utils.fmtDate = function(iso){
+  if(!iso) return '—';
+  const [y,m,d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+};
+
+// ================================================================
+// HRMS.Calc — status / recommendation / enrichment logic
+// ================================================================
+HRMS.Calc = {};
+HRMS.Calc.getStatus = function(endDateStr){
+  if(!endDateStr) return {key:'unknown', days:null};
+  const end = new Date(endDateStr+'T00:00:00');
+  if(isNaN(end.getTime())) return {key:'unknown', days:null};
+  const diff = Math.round((end - HRMS.Utils.todayMid())/86400000);
+  if(diff < 0) return {key:'expired', days:diff};
+  if(diff <= 30) return {key:'y30', days:diff};
+  if(diff <= 60) return {key:'y60', days:diff};
+  if(diff <= 90) return {key:'y90', days:diff};
+  return {key:'active', days:diff};
+};
+HRMS.Calc.getRecommendation = function(statusKey){
+  if(statusKey==='unknown') return {text:'❔ بيانات غير كافية لاتخاذ قرار', cls:'unk'};
+  if(statusKey==='expired' || statusKey==='y30') return {text:'❗ يجب تجديد العقد فوراً', cls:'urgent'};
+  if(statusKey==='y60' || statusKey==='y90') return {text:'⚠ يحتاج متابعة', cls:'watch'};
+  return {text:'✔ لا يحتاج تجديد', cls:'ok'};
+};
+HRMS.Calc.enrich = function(list){
+  return list.map(e=>{
+    const st = HRMS.Calc.getStatus(e.end_date);
+    const reco = HRMS.Calc.getRecommendation(st.key);
+    return {...e, statusKey:st.key, days:st.days, reco};
+  });
+};
+HRMS.Calc.recompute = function(){
+  HRMS.State.EMPLOYEES = HRMS.Calc.enrich(HRMS.State.rawRecords);
+  HRMS.State.companies = [...new Set(HRMS.State.EMPLOYEES.map(e=>e.company).filter(Boolean))].sort();
+};
+
+// ================================================================
+// HRMS.ExcelReader — generic multi-sheet workbook reader (SheetJS)
+// يقرأ كل الأوراق الموجودة في ملف HR_Master_Dashboard.xlsx كما هي،
+// بدون اختراع أي عمود أو تعديل أي قيمة.
+// ================================================================
+HRMS.ExcelReader = {};
+
+HRMS.ExcelReader.MASTER_SHEETS = {
+  DASHBOARD:   '00_لوحة_التحكم_Dashboard',
+  EMPLOYEES:   '01_بيانات_الموظفين',
+  DOCUMENTS:   '02_متابعة_المستندات',
+  ATTENDANCE:  '03_الحضور_والانصراف',
+  LEAVES:      '04_الإجازات',
+  LOANS:       '05_السلف_والقروض',
+  ASSETS:      '06_العهد',
+  PAYROLL:     '07_الرواتب',
+  LEAVE_TYPES: '08_أنواع_الإجازات',
+  GUIDE:       '09_دليل_النظام'
+};
+
+HRMS.ExcelReader.EMPLOYEE_KEY_FIELD = 'كود الموظف';
+
+// ملف HR_Master_Dashboard متعرف عليه إذا احتوى على ورقة بيانات الموظفين الأساسية
+HRMS.ExcelReader.isMasterWorkbook = function(wb){
+  return !!(wb && wb.SheetNames && wb.SheetNames.includes(HRMS.ExcelReader.MASTER_SHEETS.EMPLOYEES));
+};
+
+// يحوّل صفوف ورقة واحدة (Array of Arrays) إلى كائنات بمفاتيح = نص العنوان الأصلي حرفيًا.
+// يستبعد فقط الصفوف الفارغة تمامًا (العمود الأول فارغ). لا يفترض شكل المفتاح
+// (بعض الأوراق مفتاحها رقمي "كود الموظف"، وبعضها نصي مثل "نوع الإجازة" في ورقة 08).
+HRMS.ExcelReader.sheetToRecords = function(rows, headerRowIndex){
+  if(!rows || rows.length <= headerRowIndex+1) return {headers:[], records:[]};
+  const headers = rows[headerRowIndex] || [];
+  const records = [];
+  for(let i=headerRowIndex+1; i<rows.length; i++){
+    const r = rows[i];
+    if(!r) continue;
+    const keyVal = r[0];
+    if(keyVal === null || keyVal === undefined || keyVal === '') continue;
+    const obj = {};
+    headers.forEach((h, idx)=>{ if(h) obj[h] = (r[idx] === undefined ? null : r[idx]); });
+    records.push(obj);
+  }
+  return {headers, records};
+};
+
+// يقرأ جميع الأوراق العشر الموجودة في الملف (وليس أول ورقة فقط).
+// صف العنوان في كل أوراق البيانات التشغيلية هو الصف الثاني (index=1): الأول عنوان/شعار.
+HRMS.ExcelReader.readAll = function(wb){
+  const out = {};
+  Object.values(HRMS.ExcelReader.MASTER_SHEETS).forEach(name=>{
+    if(!wb.Sheets[name]) return;
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], {header:1, defval:null});
+    out[name] = HRMS.ExcelReader.sheetToRecords(rows, 1);
+  });
+  return out;
+};
+
+// ================================================================
+// HRMS.Mapper — raw sheet records → internal data model
+// ================================================================
+HRMS.Mapper = {};
+
+// قيمة موثّقة بالتقرير: نفس الفارق المستخدم في البيانات الحالية (end_date - 60 يوم)
+HRMS.Mapper.NOTICE_LEAD_DAYS = 60;
+
+HRMS.Mapper.addDaysISO = function(baseDate, days){
+  const d = new Date(baseDate);
+  d.setHours(0,0,0,0);
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0,10);
+};
+
+// تجميع سجلات ورقة فرعية حسب "كود الموظف" (العلاقة الوحيدة المعتمدة بين الأوراق).
+// يستبعد صفوفًا لا يكون فيها "كود الموظف" رقميًا (مثل صف "الإجمالي" التجميعي
+// الموجود فعليًا في نهاية ورقة الرواتب) لأنها ليست سجل موظف حقيقي.
+HRMS.Mapper.groupByEmployeeCode = function(records){
+  const map = {};
+  (records || []).forEach(r=>{
+    const code = r[HRMS.ExcelReader.EMPLOYEE_KEY_FIELD];
+    if(code === null || code === undefined || code === '') return;
+    if(typeof code === 'string' && isNaN(Number(code.trim()))) return; // مثل "الإجمالي"
+    const key = String(code).trim();
+    if(!map[key]) map[key] = [];
+    map[key].push(r);
+  });
+  return map;
+};
+
+// الموديل الداخلي الكامل: سجل الموظف الأساسي (36 عمود كما هي) + كل السجلات المرتبطة به
+// من الأوراق 02–07. لا تُبنى أي علاقة أو حقل غير موجود فعليًا في الملف.
+HRMS.Mapper.buildFullEmployees = function(sheets){
+  const S = HRMS.ExcelReader.MASTER_SHEETS;
+  const master = sheets[S.EMPLOYEES];
+  if(!master) return [];
+  const docs = HRMS.Mapper.groupByEmployeeCode((sheets[S.DOCUMENTS]  || {}).records);
+  const att  = HRMS.Mapper.groupByEmployeeCode((sheets[S.ATTENDANCE] || {}).records);
+  const lv   = HRMS.Mapper.groupByEmployeeCode((sheets[S.LEAVES]     || {}).records);
+  const ln   = HRMS.Mapper.groupByEmployeeCode((sheets[S.LOANS]      || {}).records);
+  const ast  = HRMS.Mapper.groupByEmployeeCode((sheets[S.ASSETS]     || {}).records);
+  const pay  = HRMS.Mapper.groupByEmployeeCode((sheets[S.PAYROLL]    || {}).records);
+
+  return master.records.map(emp=>{
+    const code = String(emp[HRMS.ExcelReader.EMPLOYEE_KEY_FIELD]).trim();
+    return {
+      code: code,
+      master: emp,
+      documents:  docs[code] || [],
+      attendance: att[code]  || [],
+      leaves:     lv[code]   || [],
+      loans:      ln[code]   || [],
+      assets:     ast[code]  || [],
+      payroll:    pay[code]  || []
+    };
+  });
+};
+
+// الموديل المتوافق مع الواجهة الحالية (نفس بنية DEFAULT_EMPLOYEES تمامًا).
+// Phase 2 / Task 3: كل الحقول تأتي حصرًا من ورقة 01_بيانات_الموظفين — بلا أي اعتماد على ورقة 02.
+// end_date = أقرب تاريخ بين "تاريخ انتهاء الجواز" و"تاريخ انتهاء الاقامة" (كلاهما موجود فعليًا في ورقة 01).
+// notice_date = end_date - 60 يوم (قرار معتمد سابقًا).
+// last_update: لا يوجد عمود مصدر مطابق في ورقة 01، يُترك فارغًا (قرار معتمد سابقًا).
+// كل الأعمدة الـ36 الأخرى تُحفظ كاملة داخل rec.master دون عرضها في الواجهة (كما طُلب).
+HRMS.Mapper.EXCEL_DATE_FIELDS = ['تاريخ انتهاء الجواز', 'تاريخ انتهاء الاقامة'];
+
+HRMS.Mapper.nearestExpiryISO = function(masterRow){
+  let nearest = null;
+  HRMS.Mapper.EXCEL_DATE_FIELDS.forEach(field=>{
+    const raw = masterRow[field];
+    if(raw === null || raw === undefined || raw === '') return;
+    const d = (raw instanceof Date) ? raw : new Date(raw);
+    if(isNaN(d.getTime())) return;
+    const iso = d.toISOString().slice(0,10);
+    if(nearest === null || iso < nearest) nearest = iso;
+  });
+  return nearest;
+};
+
+HRMS.Mapper.buildLegacyEmployees = function(fullEmployees){
+  return fullEmployees.map(fe=>{
+    const m = fe.master;
+    const endDate = HRMS.Mapper.nearestExpiryISO(m);
+    const noticeDate = endDate ? HRMS.Mapper.addDaysISO(new Date(endDate), -HRMS.Mapper.NOTICE_LEAD_DAYS) : null;
+
+    const seqRaw = m['كود الموظف'];
+    const seq = (typeof seqRaw === 'number') ? seqRaw : (Number(seqRaw) || null);
+
+    return {
+      recordId: HRMS.Utils.uid(),
+      seq: seq,
+      name: m['الاسم الكامل'] || m['الاسم بالإنجليزية'] || '',
+      id: (m['رقم الهوية/الإقامة'] !== undefined ? m['رقم الهوية/الإقامة'] : null),
+      end_date: endDate,
+      notice_date: noticeDate,
+      last_update: null,
+      company: m['الشركة'] || 'غير محدد',
+      master: m   // Employee Master الكامل (36 عمود) — محفوظ دون عرض مباشر في الواجهة
+    };
+  });
+};
+
+// ================================================================
+// HRMS.Repository — طبقة الوصول الموحدة للبيانات
+// Excel (HR_Master_Dashboard) هو المصدر الرئيسي عند توفره،
+// DEFAULT_EMPLOYEES يبقى Legacy Fallback فقط كما هو دون أي تعديل.
+// ================================================================
+HRMS.Repository = {};
+HRMS.Repository.source = 'default';   // 'default' | 'excel'
+HRMS.Repository.fullEmployees = [];   // الموديل الداخلي الكامل (36 عمود + السجلات المرتبطة)
+HRMS.Repository.leaveTypes = [];      // ورقة 08 كجدول مرجعي مستقل (بالاسم لا بكود الموظف)
+HRMS.Repository.documents = [];       // Task 4: Documents Domain
+HRMS.Repository.attendance = [];      // Task 5B: Attendance Domain
+HRMS.Repository.leaves = [];          // Task 7 impl: Leave Domain
+HRMS.Repository.loans = [];           // Task 8 impl: Loans & Advances Domain
+HRMS.Repository.assets = [];          // Task 9 impl: Assets Domain
+HRMS.Repository.payroll = [];         // Task 10 impl: Payroll Domain
+
+HRMS.Repository.loadFromWorkbook = function(wb){
+  const sheets = HRMS.ExcelReader.readAll(wb);
+  const fullEmployees = HRMS.Mapper.buildFullEmployees(sheets);
+  const legacyEmployees = HRMS.Mapper.buildLegacyEmployees(fullEmployees);
+  const leaveTypesSheet = sheets[HRMS.ExcelReader.MASTER_SHEETS.LEAVE_TYPES];
+  const documentsSheet = sheets[HRMS.ExcelReader.MASTER_SHEETS.DOCUMENTS];
+  const attendanceSheet = sheets[HRMS.ExcelReader.MASTER_SHEETS.ATTENDANCE];
+  const leavesSheet = sheets[HRMS.ExcelReader.MASTER_SHEETS.LEAVES];
+  const loansSheet = sheets[HRMS.ExcelReader.MASTER_SHEETS.LOANS];
+  const assetsSheet = sheets[HRMS.ExcelReader.MASTER_SHEETS.ASSETS];
+  const payrollSheet = sheets[HRMS.ExcelReader.MASTER_SHEETS.PAYROLL];
+
+  HRMS.Repository.source = 'excel';
+  HRMS.Repository.fullEmployees = fullEmployees;
+  HRMS.Repository.leaveTypes = leaveTypesSheet ? leaveTypesSheet.records : [];
+  HRMS.Repository.documents = documentsSheet ? HRMS.DocumentService.buildDocuments(documentsSheet.records) : [];
+  HRMS.Repository.attendance = attendanceSheet ? HRMS.AttendanceService.buildRecords(attendanceSheet.records) : [];
+  HRMS.Repository.leaves = leavesSheet ? HRMS.LeaveService.buildRecords(leavesSheet.records) : [];
+  HRMS.Repository.loans = loansSheet ? HRMS.LoanService.buildRecords(loansSheet.records) : [];
+  HRMS.Repository.assets = assetsSheet ? HRMS.AssetService.buildRecords(assetsSheet.records) : [];
+  HRMS.Repository.payroll = payrollSheet ? HRMS.PayrollService.buildRecords(payrollSheet.records) : [];
+
+  return legacyEmployees;
+};
+
+HRMS.Repository.loadDefault = function(){
+  HRMS.Repository.source = 'default';
+  HRMS.Repository.fullEmployees = [];
+  HRMS.Repository.leaveTypes = [];
+  HRMS.Repository.documents = [];
+  HRMS.Repository.attendance = [];
+  HRMS.Repository.leaves = [];
+  HRMS.Repository.loans = [];
+  HRMS.Repository.assets = [];
+  HRMS.Repository.payroll = [];
+  return HRMS.Data.DEFAULT_EMPLOYEES.map(e=>({...e, recordId: HRMS.Utils.uid()}));
+};
+
+// ================================================================
+// HRMS.DocumentService — Documents Domain (Task 4 / Phase 3)
+// طبقة مستقلة بالكامل عن HRMS.Calc القديم. تعتمد حصرًا على ورقة
+// 02_متابعة_المستندات. لا تُستخدم أي بيانات من أي ورقة أخرى.
+// ================================================================
+HRMS.DocumentService = {};
+
+// أنواع المستندات الأربعة الموجودة فعليًا في الملف — لا يوجد نوع خامس.
+// كل نوع = زوج (عمود تاريخ + عمود حالة جاهز من Excel) مستقل تمامًا عن الآخر.
+HRMS.DocumentService.DOCUMENT_TYPES = [
+  { key: 'contract',  label: 'العقد',    dateField: 'تاريخ انتهاء العقد',    excelStatusField: 'حالة العقد'    },
+  { key: 'residency', label: 'الإقامة',   dateField: 'تاريخ انتهاء الإقامة',  excelStatusField: 'حالة الإقامة'  },
+  { key: 'passport',  label: 'الجواز',    dateField: 'تاريخ انتهاء الجواز',   excelStatusField: 'حالة الجواز'   },
+  { key: 'insurance', label: 'التأمين',   dateField: 'تاريخ انتهاء التأمين',  excelStatusField: 'حالة التأمين'  }
+];
+
+// قاعدة صريحة: لكل نوع مستند تاريخه الخاص فقط. ممنوع استخدام تاريخ الإقامة/الجواز
+// بدلاً من تاريخ العقد أو أي تعويض متبادل بين الأنواع — كل زوج (type -> dateField)
+// أعلاه ثابت ولا يُخلط مع غيره في أي مكان بالكود.
+
+// حساب الحالة/الأيام المتبقية/مستوى التنبيه لتاريخ مستند واحد.
+// مستقل تمامًا عن HRMS.Calc.getStatus (لا يستدعيه ولا يُعدّله).
+HRMS.DocumentService.computeStatus = function(dateISO){
+  if(!dateISO) return {key:'not_available', label:'غير متوفر', days:null, alertLevel:'none'};
+  const d = new Date(dateISO+'T00:00:00');
+  if(isNaN(d.getTime())) return {key:'not_available', label:'غير متوفر', days:null, alertLevel:'none'};
+  const diff = Math.round((d - HRMS.Utils.todayMid())/86400000);
+  if(diff < 0)   return {key:'expired', label:'منتهي',               days:diff, alertLevel:'critical'};
+  if(diff <= 30) return {key:'due_30',  label:'ينتهي خلال 30 يوم',    days:diff, alertLevel:'critical'};
+  if(diff <= 60) return {key:'due_60',  label:'ينتهي خلال 60 يوم',    days:diff, alertLevel:'high'};
+  if(diff <= 90) return {key:'due_90',  label:'ينتهي خلال 90 يوم',    days:diff, alertLevel:'medium'};
+  return {key:'active', label:'ساري', days:diff, alertLevel:'low'};
+};
+
+// يحوّل صف واحد من ورقة 02 (موظف واحد) إلى 4 كيانات مستندات مستقلة.
+// الربط بالموظف عبر "كود الموظف" — نفس المفتاح المعتمد في Employee Master (Task 3).
+HRMS.DocumentService.rowToDocuments = function(row){
+  const employeeCode = row['كود الموظف'] !== undefined && row['كود الموظف'] !== null
+    ? String(row['كود الموظف']).trim() : null;
+  if(!employeeCode) return [];
+
+  return HRMS.DocumentService.DOCUMENT_TYPES.map(t=>{
+    const rawDate = row[t.dateField];
+    let iso = null;
+    // قرار معتمد: القيمة 0 ليست تاريخًا صالحًا (وليست Unix Epoch) — تُعامل كخلية فارغة تمامًا.
+    // Mapping فقط داخل Document Service — القيمة الأصلية في Excel لا تتغير إطلاقًا.
+    const isZeroPlaceholder = (rawDate === 0 || rawDate === '0');
+    if(!isZeroPlaceholder && rawDate !== null && rawDate !== undefined && rawDate !== ''){
+      const d = (rawDate instanceof Date) ? rawDate : new Date(rawDate);
+      if(!isNaN(d.getTime())) iso = d.toISOString().slice(0,10);
+    }
+    const computed = HRMS.DocumentService.computeStatus(iso);
+    return {
+      documentId: HRMS.Utils.uid(),
+      employeeCode: employeeCode,
+      employeeName: row['اسم الموظف'] || '',
+      department: row['الإدارة'] || null,
+      type: t.key,
+      typeLabel: t.label,
+      expiryDate: iso,                                   // null إذا لم يوجد تاريخ صالح -> الحالة "غير متوفر"
+      excelStatus: (row[t.excelStatusField] !== undefined ? row[t.excelStatusField] : null), // الحالة الجاهزة من Excel كما هي، بدون تعديل
+      status: computed.key,
+      statusLabel: computed.label,
+      daysRemaining: computed.days,
+      alertLevel: computed.alertLevel
+    };
+  });
+};
+
+// يبني كل المستندات (4 لكل موظف موجود في ورقة 02) من السجلات الخام للورقة.
+HRMS.DocumentService.buildDocuments = function(documentSheetRecords){
+  const out = [];
+  (documentSheetRecords || []).forEach(row=>{
+    HRMS.DocumentService.rowToDocuments(row).forEach(doc=> out.push(doc));
+  });
+  return out;
+};
+
+// API consistency alias — every domain service exposes buildRecords().
+HRMS.DocumentService.buildRecords = HRMS.DocumentService.buildDocuments;
+
+HRMS.DocumentService.getByEmployee = function(documents, employeeCode){
+  const code = String(employeeCode).trim();
+  return (documents || []).filter(d=> d.employeeCode === code);
+};
+
+HRMS.DocumentService.getByType = function(documents, typeKey){
+  return (documents || []).filter(d=> d.type === typeKey);
+};
+
+// ================================================================
+// HRMS.AttendanceService — Attendance Domain (Task 5B / Phase 4)
+// طبقة مستقلة بالكامل. تعتمد حصرًا على ورقة 03_الحضور_والانصراف.
+// لا حسابات، لا تفسير قيم، لا ربط بمنطق أي Domain آخر.
+// ================================================================
+HRMS.AttendanceService = {};
+
+// يحوّل صفوف ورقة 03 الخام إلى كيانات Attendance مستقلة (انعكاس مباشر للمصدر).
+HRMS.AttendanceService.buildRecords = function(sheetRecords){
+  return (sheetRecords || []).map(row=>{
+    const rawCode = row['كود الموظف'];
+    const employeeCode = (rawCode !== null && rawCode !== undefined && rawCode !== '')
+      ? String(rawCode).trim() : null; // توحيد النوع لأغراض الربط فقط — القيمة الأصلية بالمصدر لا تتغير
+
+    return {
+      attendanceId: HRMS.Utils.uid(),
+      employeeCode: employeeCode,
+      employeeName: row['اسم الموظف'] !== undefined ? row['اسم الموظف'] : null,
+      department: row['الإدارة'] !== undefined ? row['الإدارة'] : null,
+      month: row['الشهر'] !== undefined ? row['الشهر'] : null,
+      year: row['السنة'] !== undefined ? row['السنة'] : null,
+      // periodKey: مشتق من month+year الفعليين فقط (دعم تعدد الأشهر مستقبلاً) — ليس حقل Excel جديد
+      periodKey: (row['السنة'] !== undefined && row['السنة'] !== null && row['الشهر'])
+        ? `${row['السنة']}-${row['الشهر']}` : null,
+      // القيم التالية خام تمامًا كما في Excel — بلا أي حساب أو تفسير أو تعديل
+      workDays: row['أيام العمل الفعلية'] !== undefined ? row['أيام العمل الفعلية'] : null,
+      absenceDays: row['أيام الغياب'] !== undefined ? row['أيام الغياب'] : null,
+      lateDays: row['أيام التأخير'] !== undefined ? row['أيام التأخير'] : null,
+      overtimeHours: row['ساعات الإضافي'] !== undefined ? row['ساعات الإضافي'] : null,
+      attendancePercentRaw: row['نسبة الحضور %'] !== undefined ? row['نسبة الحضور %'] : null,
+      notes: row['ملاحظات'] !== undefined ? row['ملاحظات'] : null
+    };
+  });
+};
+
+HRMS.AttendanceService.getByEmployee = function(records, employeeCode){
+  const code = String(employeeCode).trim();
+  return (records || []).filter(r=> r.employeeCode === code);
+};
+
+HRMS.AttendanceService.getByPeriod = function(records, year, month){
+  return (records || []).filter(r=> r.year === year && r.month === month);
+};
+
+// ================================================================
+// HRMS.DashboardService — Dashboard Integration Layer (Task 6 / Phase 5)
+// طبقة تجهيز بيانات فقط (لا Business Logic داخل الواجهة). تقرأ من
+// HRMS.State / HRMS.Repository حصرًا. لا تعرض شيئًا بنفسها، ولا تُستدعى
+// من أي HTML جديد — جاهزة لاستهلاك الواجهة الحالية/المستقبلية.
+// ================================================================
+HRMS.DashboardService = {};
+
+// مصدر البيانات الحالي الفعلي: 'excel' بعد استيراد HR_Master_Dashboard، أو 'default' (DEFAULT_EMPLOYEES).
+HRMS.DashboardService.getDataSource = function(){
+  return HRMS.Repository.source;
+};
+
+// عدد الموظفين — من Employee Master الحالي (HRMS.State.EMPLOYEES)، أيًا كان مصدره الفعلي.
+HRMS.DashboardService.getEmployeeCount = function(){
+  return HRMS.State.EMPLOYEES.length;
+};
+
+// تنبيهات المستندات لكل نوع مستقل تمامًا — لا دمج بين العقد/الإقامة/الجواز/التأمين في أي مكان.
+// إذا لم توجد بيانات Excel بعد، تُرجع أصفارًا لكل نوع (لا اختراع بيانات).
+HRMS.DashboardService.getDocumentAlertsByType = function(){
+  const docs = HRMS.Repository.documents || [];
+  const byType = {};
+  HRMS.DocumentService.DOCUMENT_TYPES.forEach(t=>{
+    const forType = docs.filter(d=> d.type === t.key);
+    byType[t.key] = {
+      label: t.label,
+      total: forType.length,
+      expired: forType.filter(d=> d.status==='expired').length,
+      due_30: forType.filter(d=> d.status==='due_30').length,
+      due_60: forType.filter(d=> d.status==='due_60').length,
+      due_90: forType.filter(d=> d.status==='due_90').length,
+      active: forType.filter(d=> d.status==='active').length,
+      not_available: forType.filter(d=> d.status==='not_available').length // يشمل حالة "العقد" الفارغة دائمًا
+    };
+  });
+  return byType;
+};
+
+HRMS.DashboardService.getEmployeeDocuments = function(employeeCode){
+  return HRMS.DocumentService.getByEmployee(HRMS.Repository.documents || [], employeeCode);
+};
+
+// ملخص حضور خام بحت — بدون أي نسبة محسوبة/خصم/تقييم/تنبيه، لأن بيانات المصدر غير مكتملة (كما تقرر في Task 5A/5B).
+HRMS.DashboardService.getAttendanceSummary = function(){
+  const att = HRMS.Repository.attendance || [];
+  return {
+    totalRecords: att.length,
+    employeesCovered: new Set(att.map(r=> r.employeeCode)).size,
+    periods: [...new Set(att.map(r=> r.periodKey))]
+  };
+};
+
+HRMS.DashboardService.getEmployeeAttendance = function(employeeCode){
+  return HRMS.AttendanceService.getByEmployee(HRMS.Repository.attendance || [], employeeCode);
+};
+
+// ================================================================
+// HRMS.LeaveService — Leave Domain (Task 7 implementation)
+// Independent layer, sourced solely from 04_الإجازات. Snapshot model
+// (One-to-One per current data), raw pass-through, no computed logic.
+// ================================================================
+HRMS.LeaveService = {};
+
+HRMS.LeaveService.buildRecords = function(sheetRecords){
+  return (sheetRecords || []).map(row=>{
+    const rawCode = row['كود الموظف'];
+    const employeeCode = (rawCode !== null && rawCode !== undefined && rawCode !== '')
+      ? String(rawCode).trim() : null; // String standardization for linking only
+
+    return {
+      leaveId: HRMS.Utils.uid(),
+      employeeCode: employeeCode,
+      employeeName: row['اسم الموظف'] !== undefined ? row['اسم الموظف'] : null,
+      department: row['الإدارة'] !== undefined ? row['الإدارة'] : null,
+      // All values below are raw pass-through — no calculation, no interpretation
+      annualBalance: row['رصيد السنوية'] !== undefined ? row['رصيد السنوية'] : null,
+      annualUsed: row['مستخدم سنوي'] !== undefined ? row['مستخدم سنوي'] : null,
+      annualRemaining: row['متبقي سنوي'] !== undefined ? row['متبقي سنوي'] : null,
+      hajjUmrah: row['حج / عمرة '] !== undefined ? row['حج / عمرة '] : null,
+      sickBalance: row['رصيد المرضية'] !== undefined ? row['رصيد المرضية'] : null,
+      sickUsed: row['مستخدم مرضي'] !== undefined ? row['مستخدم مرضي'] : null,
+      sickRemaining: row['متبقي مرضي'] !== undefined ? row['متبقي مرضي'] : null, // placeholder per approved decision — not derived
+      emergencyLeave: row['إجازة اضطرارية'] !== undefined ? row['إجازة اضطرارية'] : null,
+      unpaidLeave: row['إجازة بدون راتب'] !== undefined ? row['إجازة بدون راتب'] : null,
+      notes: row['ملاحظات'] !== undefined ? row['ملاحظات'] : null,
+      hajjRequestFlag: row['طلب إجازة حج (نعم/لا)'] !== undefined ? row['طلب إجازة حج (نعم/لا)'] : null,
+      hajjRequestStatus: row['حالة طلب إجازة الحج'] !== undefined ? row['حالة طلب إجازة الحج'] : null,
+      umrahRequestFlag: row['طلب إجازة عمرة (نعم/لا)'] !== undefined ? row['طلب إجازة عمرة (نعم/لا)'] : null,
+      umrahRequestStatus: row['حالة طلب إجازة العمرة'] !== undefined ? row['حالة طلب إجازة العمرة'] : null
+    };
+  });
+};
+
+HRMS.LeaveService.getByEmployee = function(records, employeeCode){
+  const code = String(employeeCode).trim();
+  return (records || []).filter(r=> r.employeeCode === code);
+};
+
+// ================================================================
+// HRMS.LoanService — Loans & Advances Domain (Task 8 implementation)
+// Independent layer, sourced solely from 05_السلف_والقروض.
+// Array design (future One-to-Many scalability). Raw pass-through only.
+// ================================================================
+HRMS.LoanService = {};
+
+HRMS.LoanService.buildRecords = function(sheetRecords){
+  return (sheetRecords || []).map(row=>{
+    const rawCode = row['كود الموظف'];
+    const employeeCode = (rawCode !== null && rawCode !== undefined && rawCode !== '')
+      ? String(rawCode).trim() : null;
+
+    const loanType = row['نوع السلفة'] !== undefined ? row['نوع السلفة'] : null;
+    const amount = row['قيمة السلفة (ريال)'] !== undefined ? row['قيمة السلفة (ريال)'] : null;
+    const status = row['الحالة'] !== undefined ? row['الحالة'] : null;
+
+    // Detection only, per approved decision — source values are never altered.
+    const dataQualityWarning = (status !== null && loanType === null && amount === null);
+
+    return {
+      loanId: HRMS.Utils.uid(),
+      employeeCode: employeeCode,
+      employeeName: row['اسم الموظف'] !== undefined ? row['اسم الموظف'] : null,
+      department: row['الإدارة'] !== undefined ? row['الإدارة'] : null,
+      loanType: loanType,
+      dueDate: row['تاريخ الاستحقاق'] !== undefined ? row['تاريخ الاستحقاق'] : null,
+      amount: amount,
+      monthlyDeduction: row['الاستقطاع الشهري'] !== undefined ? row['الاستقطاع الشهري'] : null,
+      totalPaid: row['إجمالي المسدد'] !== undefined ? row['إجمالي المسدد'] : null,
+      remainingBalance: row['المتبقي'] !== undefined ? row['المتبقي'] : null,
+      lastDeductionDate: row['تاريخ آخر استقطاع'] !== undefined ? row['تاريخ آخر استقطاع'] : null,
+      status: status,
+      dataQualityWarning: dataQualityWarning // true = status present without supporting financial data
+    };
+  });
+};
+
+HRMS.LoanService.getByEmployee = function(records, employeeCode){
+  const code = String(employeeCode).trim();
+  return (records || []).filter(r=> r.employeeCode === code);
+};
+
+// ================================================================
+// HRMS.AssetService — Assets Domain (Task 9 implementation)
+// ================================================================
+HRMS.AssetService = {};
+
+HRMS.AssetService.buildRecords = function(sheetRecords){
+  return (sheetRecords || []).map(row=>{
+    const rawCode = row['كود الموظف'];
+    const employeeCode = (rawCode !== null && rawCode !== undefined && rawCode !== '')
+      ? String(rawCode).trim() : null;
+
+    return {
+      assetId: HRMS.Utils.uid(),
+      employeeCode: employeeCode,
+      employeeName: row['اسم الموظف'] !== undefined ? row['اسم الموظف'] : null,
+      department: row['الإدارة'] !== undefined ? row['الإدارة'] : null,
+      assetType: row['نوع العهدة'] !== undefined ? row['نوع العهدة'] : null,
+      serialNumber: row['رقم الأصل / السيريال'] !== undefined ? row['رقم الأصل / السيريال'] : null,
+      description: row['الوصف'] !== undefined ? row['الوصف'] : null,
+      issueDate: row['تاريخ التسليم'] !== undefined ? row['تاريخ التسليم'] : null,
+      expectedReturnDate: row['تاريخ الإرجاع المتوقع'] !== undefined ? row['تاريخ الإرجاع المتوقع'] : null,
+      status: row['حالة العهدة'] !== undefined ? row['حالة العهدة'] : null,
+      notes: row['ملاحظات'] !== undefined ? row['ملاحظات'] : null
+    };
+  });
+};
+
+HRMS.AssetService.getByEmployee = function(records, employeeCode){
+  const code = String(employeeCode).trim();
+  return (records || []).filter(r=> r.employeeCode === code);
+};
+
+// ================================================================
+// HRMS.PayrollService — Payroll Domain (Task 10 implementation)
+// ================================================================
+HRMS.PayrollService = {};
+
+HRMS.PayrollService.buildRecords = function(sheetRecords){
+  const out = [];
+  (sheetRecords || []).forEach(row=>{
+    const rawCode = row['كود الموظف'];
+    if(rawCode === null || rawCode === undefined || rawCode === '') return;
+    if(typeof rawCode === 'string' && isNaN(Number(rawCode.trim()))) return; // excludes totals row (e.g. "الإجمالي")
+    const employeeCode = String(rawCode).trim();
+
+    out.push({
+      payrollId: HRMS.Utils.uid(),
+      employeeCode: employeeCode,
+      employeeName: row['اسم الموظف'] !== undefined ? row['اسم الموظف'] : null,
+      department: row['الإدارة'] !== undefined ? row['الإدارة'] : null,
+      month: row['الشهر'] !== undefined ? row['الشهر'] : null,
+      year: row['السنة'] !== undefined ? row['السنة'] : null,
+      periodKey: (row['السنة'] !== undefined && row['السنة'] !== null && row['الشهر'])
+        ? `${row['السنة']}-${row['الشهر']}` : null,
+      baseSalary: row['الراتب الأساسي'] !== undefined ? row['الراتب الأساسي'] : null,
+      housingAllowance: row['بدل السكن'] !== undefined ? row['بدل السكن'] : null,
+      transportAllowance: row['بدل النقل'] !== undefined ? row['بدل النقل'] : null,
+      otherAllowances: row['بدلات أخرى'] !== undefined ? row['بدلات أخرى'] : null,
+      grossTotal: row['الإجمالي'] !== undefined ? row['الإجمالي'] : null,
+      deductions: row['خصومات'] !== undefined ? row['خصومات'] : null,
+      loanDeduction: row['استقطاع سلفة'] !== undefined ? row['استقطاع سلفة'] : null,
+      netSalary: row['صافي الراتب'] !== undefined ? row['صافي الراتب'] : null
+    });
+  });
+  return out;
+};
+
+HRMS.PayrollService.getByEmployee = function(records, employeeCode){
+  const code = String(employeeCode).trim();
+  return (records || []).filter(r=> r.employeeCode === code);
+};
+
+// ================================================================
+// HRMS.Toast — small notification pill
+// ================================================================
+HRMS.Toast = (function(){
+  let toastTimer;
+  function show(msg, isError){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.toggle('error', !!isError);
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>t.classList.remove('show'), 2600);
+  }
+  return { show };
+})();
+
+// ================================================================
+// HRMS.Storage — window.storage persistence (localStorage-backed)
+// ================================================================
+HRMS.Storage = {};
+HRMS.Storage.loadData = async function(){
+  if(!HRMS.Data.STORAGE_AVAILABLE){
+    // standalone/shared snapshot mode: use the data baked in at export time, no persistence
+    HRMS.State.rawRecords = HRMS.Repository.loadDefault();
+    return;
+  }
+  try{
+    const res = await window.storage.get(HRMS.Data.STORAGE_KEY, false);
+    if(res && res.value){
+      const parsed = JSON.parse(res.value);
+      HRMS.State.rawRecords = parsed.records || [];
+      return;
+    }
+    throw new Error('empty');
+  }catch(err){
+    // first run or not found -> seed with uploaded file's original data
+    HRMS.State.rawRecords = HRMS.Repository.loadDefault();
+    await HRMS.Storage.persist(true);
+  }
+};
+HRMS.Storage.persist = async function(silent){
+  if(!HRMS.Data.STORAGE_AVAILABLE) return; // view-only snapshot, nothing to save
+  try{
+    const payload = JSON.stringify({records: HRMS.State.rawRecords, updatedAt: new Date().toISOString()});
+    const res = await window.storage.set(HRMS.Data.STORAGE_KEY, payload, false);
+    if(!res) throw new Error('save failed');
+    if(!silent) HRMS.Toast.show('✔ تم حفظ التحديث بنجاح');
+  }catch(err){
+    HRMS.Toast.show('⚠ تعذر حفظ البيانات، حاول مرة أخرى', true);
+  }
+};
+
+// ================================================================
+// HRMS.Render — KPIs / tables / companies / employees rendering
+// ================================================================
+HRMS.Render = {};
+HRMS.Render.renderAll = function(){
+  HRMS.Calc.recompute();
+  HRMS.Render.buildKPIs();
+  HRMS.Render.buildUrgentTable();
+  HRMS.Render.buildCompanies();
+  HRMS.Filters.buildEmployeesFilters();
+  HRMS.Filters.applyFilters();
+  if(HRMS.State.chartsInit){ HRMS.State.chartsInit=false; HRMS.Charts.destroyCharts(); HRMS.Charts.buildCharts(); }
+};
+HRMS.Render.buildKPIs = function(){
+  const total = HRMS.State.EMPLOYEES.length;
+  const totalCompanies = HRMS.State.companies.length;
+  const active = HRMS.State.EMPLOYEES.filter(e=>e.statusKey==='active').length;
+  const expired = HRMS.State.EMPLOYEES.filter(e=>e.statusKey==='expired').length;
+  const needsRenewal = HRMS.State.EMPLOYEES.filter(e=>['y30','y60','y90'].includes(e.statusKey)).length;
+  const y30 = HRMS.State.EMPLOYEES.filter(e=>e.statusKey==='y30').length;
+  const incomplete = HRMS.State.EMPLOYEES.filter(e=>e.statusKey==='unknown').length;
+
+  const cards = [
+    {label:'إجمالي الموظفين', value:total, icon:'👥', cls:'c-blue', sub:'كل السجلات المحفوظة حالياً'},
+    {label:'عدد الشركات/الفروع', value:totalCompanies, icon:'🏢', cls:'c-purple', sub:HRMS.State.companies.join('، ') || '—'},
+    {label:'عقود سارية 🟢', value:active, icon:'✅', cls:'c-green', sub:'أكثر من 90 يوم متبقي'},
+    {label:'عقود منتهية ⚫', value:expired, icon:'⛔', cls:'c-black', sub:'تجاوزت تاريخ الانتهاء'},
+    {label:'تحتاج تجديد (≤90 يوم)', value:needsRenewal, icon:'⏳', cls:'c-orange', sub:'مجموع 🟡🟠🔴'},
+    {label:'حرجة (≤30 يوم) 🟡', value:y30, icon:'🚨', cls:'c-yellow', sub:'أولوية قصوى للمتابعة'},
+    {label:'بيانات غير مكتملة', value:incomplete, icon:'❔', cls:'c-gold', sub:'سجلات بدون تاريخ انتهاء صالح'},
+    {label:'إجمالي العقود المسجّلة', value:total-incomplete, icon:'📄', cls:'c-blue', sub:'لها تاريخ انتهاء صالح للاحتساب'}
+  ];
+
+  document.getElementById('kpiGrid').innerHTML = cards.map(c=>`
+    <div class="glass kpi ${c.cls}">
+      <div class="icon">${c.icon}</div>
+      <div class="label">${c.label}</div>
+      <div class="value" data-count="${c.value}">0</div>
+      <div class="sub">${c.sub}</div>
+    </div>
+  `).join('');
+
+  document.querySelectorAll('.kpi .value').forEach(el=>{
+    const target = parseInt(el.dataset.count,10);
+    let cur = 0; const step = Math.max(1, Math.ceil(target/30));
+    const t = setInterval(()=>{
+      cur += step;
+      if(cur >= target){ cur = target; clearInterval(t); }
+      el.textContent = cur;
+    }, 20);
+  });
+};
+HRMS.Render.statusBadge = function(statusKey){
+  const m = HRMS.Data.STATUS_META[statusKey];
+  return `<span class="badge ${m.color}">${m.emoji} ${m.label}</span>`;
+};
+HRMS.Render.buildUrgentTable = function(){
+  const urgent = HRMS.State.EMPLOYEES.filter(e=>['expired','y90'].includes(e.statusKey))
+                           .sort((a,b)=> (a.days??999) - (b.days??999));
+  document.getElementById('urgentTableBody').innerHTML = urgent.map(e=>`
+    <tr>
+      <td>${e.seq ?? ''}</td>
+      <td>${e.name}</td>
+      <td>${e.company}</td>
+      <td>${e.id ?? '—'}</td>
+      <td>${HRMS.Utils.fmtDate(e.end_date)}</td>
+      <td>${e.days===null?'—':(e.days<0? Math.abs(e.days)+' يوم (منتهي)': e.days+' يوم')}</td>
+      <td>${HRMS.Render.statusBadge(e.statusKey)}</td>
+      <td class="reco ${e.reco.cls}">${e.reco.text}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--ink-dim);padding:20px;">لا توجد عقود عاجلة حالياً 🎉</td></tr>';
+};
+HRMS.Render.buildCompanies = function(){
+  const grid = document.getElementById('companyGrid');
+  grid.innerHTML = HRMS.State.companies.map((c,idx)=>{
+    const emps = HRMS.State.EMPLOYEES.filter(e=>e.company===c);
+    const active = emps.filter(e=>e.statusKey==='active').length;
+    const expired = emps.filter(e=>e.statusKey==='expired').length;
+    const soon = emps.filter(e=>['y30','y60','y90'].includes(e.statusKey)).length;
+    const rows = emps.map(e=>`
+      <tr>
+        <td>${e.seq ?? ''}</td><td>${e.name}</td><td>${e.id ?? '—'}</td>
+        <td>${HRMS.Utils.fmtDate(e.end_date)}</td>
+        <td>${e.days===null?'—':(e.days<0? Math.abs(e.days)+' يوم (منتهي)': e.days+' يوم')}</td>
+        <td>${HRMS.Render.statusBadge(e.statusKey)}</td>
+        <td class="reco ${e.reco.cls}">${e.reco.text}</td>
+      </tr>`).join('');
+    return `
+      <div class="glass company-card">
+        <div class="company-head">
+          <div>
+            <h3>${c}</h3>
+            <div class="count">${emps.length} موظف مسجّل</div>
+          </div>
+        </div>
+        <div class="mini-stats">
+          <div class="mini-stat">🟢 سارية: ${active}</div>
+          <div class="mini-stat">⏳ تحتاج تجديد: ${soon}</div>
+          <div class="mini-stat">⚫ منتهية: ${expired}</div>
+        </div>
+        <button class="expand-btn no-print" onclick="toggleCompany(${idx})">عرض / إخفاء جدول الموظفين</button>
+        <div class="company-table" id="companyTable${idx}">
+          <div class="table-wrap" style="margin-top:12px;">
+            <table>
+              <thead><tr><th>#</th><th>الاسم</th><th>رقم الهوية</th><th>نهاية العقد</th><th>المتبقي</th><th>الحالة</th><th>التوصية</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+};
+HRMS.Render.toggleCompany = function(idx){
+  document.getElementById('companyTable'+idx).classList.toggle('open');
+};
+HRMS.Render.renderEmployeeTable = function(list){
+  const actionsCell = (e)=> HRMS.State.EDIT_MODE ? `
+      <td class="no-print owner-only"><div class="row-actions">
+        <button class="icon-btn" title="تعديل" onclick="openEditModal('${e.recordId}')">✎</button>
+        <button class="icon-btn del" title="حذف" onclick="deleteEmployee('${e.recordId}')">🗑</button>
+      </div></td>` : '';
+  document.getElementById('employeeTableBody').innerHTML = list.map(e=>`
+    <tr>
+      <td>${e.seq ?? ''}</td>
+      <td>${e.name}</td>
+      <td>${e.id ?? '—'}</td>
+      <td>${e.company}</td>
+      <td>${HRMS.Utils.fmtDate(e.end_date)}</td>
+      <td>${e.days===null?'—':(e.days<0? Math.abs(e.days)+' يوم (منتهي)': e.days+' يوم')}</td>
+      <td>${HRMS.Render.statusBadge(e.statusKey)}</td>
+      <td class="reco ${e.reco.cls}">${e.reco.text}</td>
+      ${actionsCell(e)}
+    </tr>
+  `).join('') || `<tr><td colspan="${HRMS.State.EDIT_MODE?9:8}" style="text-align:center;color:var(--ink-dim);padding:20px;">لا توجد نتائج مطابقة</td></tr>`;
+};
+
+// ================================================================
+// HRMS.Filters — search / dropdown filters for the employees table
+// ================================================================
+HRMS.Filters = {};
+HRMS.Filters.applyFilters = function(){
+  const q = document.getElementById('searchName').value.trim().toLowerCase();
+  const comp = document.getElementById('filterCompany').value;
+  const stat = document.getElementById('filterStatus').value;
+  const filtered = HRMS.State.EMPLOYEES.filter(e=>{
+    const matchQ = !q || e.name.toLowerCase().includes(q) || String(e.id||'').includes(q);
+    const matchC = !comp || e.company===comp;
+    const matchS = !stat || e.statusKey===stat;
+    return matchQ && matchC && matchS;
+  });
+  HRMS.Render.renderEmployeeTable(filtered);
+};
+HRMS.Filters.buildEmployeesFilters = function(){
+  const sel = document.getElementById('filterCompany');
+  const curVal = sel.value;
+  sel.innerHTML = '<option value="">كل الشركات</option>' + HRMS.State.companies.map(c=>`<option value="${c}">${c}</option>`).join('');
+  sel.value = HRMS.State.companies.includes(curVal) ? curVal : '';
+
+  const dl = document.getElementById('companyList');
+  dl.innerHTML = HRMS.State.companies.map(c=>`<option value="${c}">`).join('');
+};
+
+// ================================================================
+// HRMS.Modal — add / edit / delete employee record
+// ================================================================
+HRMS.Modal = {};
+HRMS.Modal.openAddModal = function(){
+  document.getElementById('modalTitle').textContent = 'إضافة موظف جديد';
+  document.getElementById('modalRecordId').value = '';
+  document.getElementById('modalName').value = '';
+  document.getElementById('modalId').value = '';
+  document.getElementById('modalCompany').value = '';
+  document.getElementById('modalEndDate').value = '';
+  document.getElementById('modalOverlay').classList.add('open');
+};
+HRMS.Modal.openEditModal = function(recordId){
+  const rec = HRMS.State.rawRecords.find(r=>r.recordId===recordId);
+  if(!rec) return;
+  document.getElementById('modalTitle').textContent = 'تعديل بيانات الموظف';
+  document.getElementById('modalRecordId').value = rec.recordId;
+  document.getElementById('modalName').value = rec.name || '';
+  document.getElementById('modalId').value = rec.id || '';
+  document.getElementById('modalCompany').value = rec.company || '';
+  document.getElementById('modalEndDate').value = rec.end_date || '';
+  document.getElementById('modalOverlay').classList.add('open');
+};
+HRMS.Modal.closeModal = function(){
+  document.getElementById('modalOverlay').classList.remove('open');
+};
+HRMS.Modal.saveModal = async function(){
+  const recordId = document.getElementById('modalRecordId').value;
+  const name = document.getElementById('modalName').value.trim();
+  const idVal = document.getElementById('modalId').value.trim();
+  const company = document.getElementById('modalCompany').value.trim();
+  const endDate = document.getElementById('modalEndDate').value;
+
+  if(!name || !company || !endDate){
+    HRMS.Toast.show('⚠ الاسم والشركة وتاريخ نهاية العقد حقول مطلوبة', true);
+    return;
+  }
+
+  if(recordId){
+    const rec = HRMS.State.rawRecords.find(r=>r.recordId===recordId);
+    if(rec){
+      rec.name = name; rec.id = idVal || null; rec.company = company; rec.end_date = endDate;
+    }
+  }else{
+    const nextSeq = HRMS.State.rawRecords.length ? Math.max(...HRMS.State.rawRecords.map(r=>r.seq||0)) + 1 : 1;
+    HRMS.State.rawRecords.push({
+      recordId: HRMS.Utils.uid(), seq: nextSeq, name, id: idVal || null,
+      end_date: endDate, notice_date: null, last_update: new Date().toISOString().slice(0,10), company
+    });
+  }
+  HRMS.Modal.closeModal();
+  await HRMS.Storage.persist();
+  HRMS.Render.renderAll();
+};
+HRMS.Modal.deleteEmployee = async function(recordId){
+  if(!confirm('هل تريد حذف هذا الموظف نهائياً من السجل؟')) return;
+  HRMS.State.rawRecords = HRMS.State.rawRecords.filter(r=>r.recordId!==recordId);
+  await HRMS.Storage.persist();
+  HRMS.Render.renderAll();
+};
+
+// ================================================================
+// HRMS.Charts — Chart.js instances (by company / status / month)
+// ================================================================
+HRMS.Charts = {};
+HRMS.Charts.destroyCharts = function(){
+  HRMS.State.chartInstances.forEach(c=>c.destroy());
+  HRMS.State.chartInstances = [];
+};
+HRMS.Charts.buildCharts = function(){
+  if(HRMS.State.chartsInit) return;
+  HRMS.State.chartsInit=true;
+  const green='#34d399', yellow='#eab308', orange='#f97316', red='#ef4444', black='#94a3b8', gray='#7c8aa8';
+  Chart.defaults.color = '#c9d3ea';
+  Chart.defaults.font.family = "'Tajawal', sans-serif";
+
+  const compCounts = HRMS.State.companies.map(c=>HRMS.State.EMPLOYEES.filter(e=>e.company===c).length);
+  HRMS.State.chartInstances.push(new Chart(document.getElementById('chartByCompany'), {
+    type:'bar',
+    data:{ labels:HRMS.State.companies, datasets:[{ label:'عدد الموظفين', data:compCounts,
+      backgroundColor:'rgba(217,178,106,0.65)', borderRadius:8, maxBarThickness:46 }]},
+    options:{ plugins:{legend:{display:false}}, scales:{ x:{grid:{display:false}}, y:{grid:{color:'rgba(255,255,255,0.06)'}} } }
+  }));
+
+  const statusOrder = ['active','y30','y60','y90','expired','unknown'];
+  const statusCounts = statusOrder.map(k=>HRMS.State.EMPLOYEES.filter(e=>e.statusKey===k).length);
+  const statusColors = [green,yellow,orange,red,black,gray];
+  const statusLabels = statusOrder.map(k=>HRMS.Data.STATUS_META[k].emoji+' '+HRMS.Data.STATUS_META[k].label);
+  HRMS.State.chartInstances.push(new Chart(document.getElementById('chartByStatus'), {
+    type:'doughnut',
+    data:{ labels:statusLabels, datasets:[{ data:statusCounts, backgroundColor:statusColors, borderColor:'#0a1530', borderWidth:3 }]},
+    options:{ plugins:{legend:{position:'bottom', labels:{boxWidth:12, padding:14}}}, cutout:'62%' }
+  }));
+
+  const monthMap = {};
+  HRMS.State.EMPLOYEES.forEach(e=>{
+    if(!e.end_date) return;
+    const key = e.end_date.slice(0,7);
+    monthMap[key] = (monthMap[key]||0)+1;
+  });
+  const months = Object.keys(monthMap).sort();
+  HRMS.State.chartInstances.push(new Chart(document.getElementById('chartByMonth'), {
+    type:'bar',
+    data:{ labels:months, datasets:[{ label:'عدد العقود المنتهية بهذا الشهر', data:months.map(m=>monthMap[m]),
+      backgroundColor:'rgba(96,165,250,0.55)', borderRadius:6 }]},
+    options:{ plugins:{legend:{display:false}}, scales:{ x:{grid:{display:false}, ticks:{maxRotation:60,minRotation:60}}, y:{grid:{color:'rgba(255,255,255,0.06)'}} } }
+  }));
+};
+
+// ================================================================
+// HRMS.Export — CSV / PDF (print) / interactive standalone snapshot
+// ================================================================
+HRMS.Export = {};
+HRMS.Export.exportCSV = function(){
+  const headers = ['التسلسل','اسم الموظف','رقم الهوية/الإقامة','الشركة','تاريخ نهاية العقد','الأيام المتبقية','الحالة','التوصية'];
+  const rows = HRMS.State.EMPLOYEES.map(e=>[
+    e.seq ?? '', e.name, e.id ?? '', e.company, HRMS.Utils.fmtDate(e.end_date),
+    e.days===null?'':e.days, HRMS.Data.STATUS_META[e.statusKey].label, e.reco.text
+  ]);
+  let csv = '\uFEFF' + headers.join(',') + '\n' + rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'تقرير_عقود_الموظفين.csv';
+  link.click();
+};
+HRMS.Export.printFullReport = function(){
+  const period = document.getElementById('reportPeriod').value;
+  const now = new Date();
+  let rangeText;
+  if(period === 'weekly'){
+    const start = new Date(now); start.setDate(start.getDate()-6);
+    rangeText = `الأسبوع من ${start.toLocaleDateString('ar-EG')} إلى ${now.toLocaleDateString('ar-EG')}`;
+  }else{
+    rangeText = `شهر ${now.toLocaleDateString('ar-EG',{month:'long', year:'numeric'})}`;
+  }
+  const cover = document.createElement('div');
+  cover.id = 'printCoverTemp';
+  cover.className = 'print-cover';
+  cover.innerHTML = `
+    <h1>التقرير التنفيذي ${period==='weekly'?'الأسبوعي':'الشهري'} لعقود الموظفين</h1>
+    <p>${rangeText}</p>
+    <p>مجموعة شركات ضي — تم إنشاء التقرير بتاريخ ${now.toLocaleDateString('ar-EG')}</p>
+    <p>إجمالي الموظفين: ${HRMS.State.EMPLOYEES.length} | عدد الشركات/الفروع: ${HRMS.State.companies.length}</p>`;
+  document.querySelector('.wrap').prepend(cover);
+  document.body.classList.add('print-all-mode');
+  window.print();
+};
+HRMS.Export.exportInteractiveSnapshot = function(){
+  try{
+    const dataNoIds = HRMS.State.rawRecords.map(({recordId, ...rest})=>rest);
+    const dataStr = JSON.stringify(dataNoIds);
+    let html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    html = html.replace(/\/\*DATA_START\*\/[\s\S]*?\/\*DATA_END\*\//, '/*DATA_START*/'+dataStr+'/*DATA_END*/');
+    const blob = new Blob([html], {type:'text/html;charset=utf-8;'});
+    const link = document.createElement('a');
+    const dateStr = new Date().toISOString().slice(0,10);
+    link.href = URL.createObjectURL(blob);
+    link.download = `تقرير_تفاعلي_عقود_الموظفين_${dateStr}.html`;
+    link.click();
+    HRMS.Toast.show('✔ تم تجهيز نسخة تفاعلية جاهزة للإرسال');
+  }catch(err){
+    HRMS.Toast.show('⚠ تعذر إنشاء النسخة التفاعلية', true);
+  }
+};
+
+// ================================================================
+// HRMS.Import — Excel (.xlsx/.xls) import via SheetJS
+// ================================================================
+HRMS.Import = {};
+HRMS.Import.excelSerialToISO = function(serial){
+  const d = new Date(Math.round((serial - 25569) * 86400 * 1000));
+  return d.toISOString().slice(0,10);
+};
+HRMS.Import.parseDateCell = function(val){
+  if(val === null || val === undefined || val === '') return null;
+  if(val instanceof Date) return val.toISOString().slice(0,10);
+  if(typeof val === 'number') return HRMS.Import.excelSerialToISO(val);
+  if(typeof val === 'string'){
+    const s = val.trim();
+    let m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if(m) return `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+    m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if(m) return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+    const d = new Date(s);
+    if(!isNaN(d.getTime())) return d.toISOString().slice(0,10);
+  }
+  return null;
+};
+HRMS.Import.handleFileChange = async function(ev){
+  const file = ev.target.files[0];
+  if(!file) return;
+  try{
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, {type:'array', cellDates:true});
+
+    // Data Layer (Phase 1): إذا كان الملف هو HR_Master_Dashboard (متعدد الأوراق)
+    // يُقرأ عبر HRMS.Repository/Mapper/ExcelReader الجديدة بدل المسار القديم أدناه.
+    if(HRMS.ExcelReader.isMasterWorkbook(wb)){
+      const newRecords = HRMS.Repository.loadFromWorkbook(wb);
+      if(newRecords.length === 0){
+        HRMS.Toast.show('⚠ لم يتم العثور على أي سجلات موظفين صالحة في ملف HR Master Dashboard', true);
+        return;
+      }
+      if(!confirm(`تم التعرف على ملف HR Master Dashboard وقراءة ${newRecords.length} سجل موظف من كل الأوراق المرتبطة (كود الموظف كمفتاح ربط). سيتم استبدال كل البيانات الحالية بها. هل تريد المتابعة؟`)) return;
+      HRMS.State.rawRecords = newRecords;
+      await HRMS.Storage.persist();
+      HRMS.Render.renderAll();
+      HRMS.Toast.show(`✔ تم استيراد ${newRecords.length} سجل من HR Master Dashboard بنجاح`);
+      return;
+    }
+
+    // --- المسار القديم (Legacy): لأي ملف Excel آخر بورقة واحدة مسطّحة، دون أي تغيير ---
+    const sheet = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(sheet, {header:1, defval:null});
+
+    // locate header row: first row containing a cell with 'اسم'
+    let headerIdx = -1, headerRow = null;
+    for(let i=0;i<Math.min(rows.length,15);i++){
+      const r = rows[i];
+      if(r && r.some(c=>typeof c==='string' && c.includes('اسم'))){
+        headerIdx = i; headerRow = r; break;
+      }
+    }
+    if(headerIdx === -1){
+      HRMS.Toast.show('⚠ تعذر العثور على صف عناوين يحتوي على "الاسم" في الملف', true);
+      return;
+    }
+
+    const findCol = (keywords)=> headerRow.findIndex(h => typeof h==='string' && keywords.some(k=>h.includes(k)));
+    const colName = findCol(['اسم']);
+    const colId = findCol(['هوية','إقامة','اقامة']);
+    const colEnd = findCol(['انتهاء','نهاية']);
+    const colNotice = findCol(['إشعار','اشعار']);
+    const colCompany = findCol(['شركة','فرع']);
+
+    if(colName === -1 || colEnd === -1){
+      HRMS.Toast.show('⚠ لم يتم العثور على عمود الاسم أو تاريخ الانتهاء بالملف', true);
+      return;
+    }
+
+    const newRecords = [];
+    let seqCounter = 1;
+    for(let i=headerIdx+1; i<rows.length; i++){
+      const r = rows[i];
+      if(!r) continue;
+      const name = r[colName];
+      if(!name || typeof name !== 'string' || !name.trim()) continue;
+      newRecords.push({
+        recordId: HRMS.Utils.uid(),
+        seq: seqCounter++,
+        name: name.trim(),
+        id: colId!==-1 ? (r[colId] ?? null) : null,
+        end_date: colEnd!==-1 ? HRMS.Import.parseDateCell(r[colEnd]) : null,
+        notice_date: colNotice!==-1 ? HRMS.Import.parseDateCell(r[colNotice]) : null,
+        last_update: new Date().toISOString().slice(0,10),
+        company: colCompany!==-1 ? (r[colCompany] || 'غير محدد') : 'غير محدد'
+      });
+    }
+
+    if(newRecords.length === 0){
+      HRMS.Toast.show('⚠ لم يتم العثور على أي صفوف بيانات صالحة في الملف', true);
+      return;
+    }
+
+    if(!confirm(`تم العثور على ${newRecords.length} سجل موظف في الملف. سيتم استبدال كل البيانات الحالية بها. هل تريد المتابعة؟`)) return;
+
+    HRMS.State.rawRecords = newRecords;
+    await HRMS.Storage.persist();
+    HRMS.Render.renderAll();
+    HRMS.Toast.show(`✔ تم استيراد ${newRecords.length} سجل بنجاح`);
+  }catch(err){
+    HRMS.Toast.show('⚠ حدث خطأ أثناء قراءة الملف. تأكد أنه بصيغة Excel صحيحة', true);
+  }finally{
+    ev.target.value = '';
+  }
+};
+
+// ================================================================
+// HRMS.Tabs — top navigation tab switching
+// ================================================================
+HRMS.Tabs = {};
+HRMS.Tabs.wire = function(){
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('view-'+btn.dataset.view).classList.add('active');
+      if(btn.dataset.view==='charts') HRMS.Charts.buildCharts();
+    });
+  });
+};
+
+// ================================================================
+// HRMS.Init — DOM wiring + bootstrap sequence (runs once on load)
+// ================================================================
+HRMS.Init = {};
+HRMS.Init.wireStaticEvents = function(){
+  document.getElementById('fullReportBtn').addEventListener('click', HRMS.Export.printFullReport);
+  window.addEventListener('afterprint', ()=>{
+    document.body.classList.remove('print-all-mode');
+    const c = document.getElementById('printCoverTemp');
+    if(c) c.remove();
+  });
+
+  if(document.getElementById('exportSnapshotBtn')){
+    document.getElementById('exportSnapshotBtn').addEventListener('click', HRMS.Export.exportInteractiveSnapshot);
+  }
+
+  document.getElementById('importBtn').addEventListener('click', ()=>document.getElementById('fileInput').click());
+  document.getElementById('fileInput').addEventListener('change', HRMS.Import.handleFileChange);
+
+  document.getElementById('addEmployeeBtn').addEventListener('click', HRMS.Modal.openAddModal);
+
+  HRMS.Tabs.wire();
+
+  document.getElementById('searchName').addEventListener('input', HRMS.Filters.applyFilters);
+  document.getElementById('filterCompany').addEventListener('change', HRMS.Filters.applyFilters);
+  document.getElementById('filterStatus').addEventListener('change', HRMS.Filters.applyFilters);
+};
+HRMS.Init.run = async function(){
+  document.getElementById('dateNow').textContent =
+    'مجموعة شركات ضي — تاريخ التقرير: ' + HRMS.Utils.todayMid().toLocaleDateString('ar-EG', {year:'numeric', month:'long', day:'numeric'});
+
+  if(!HRMS.State.EDIT_MODE){
+    document.getElementById('modeNote').style.display = 'block';
+    document.querySelectorAll('.owner-only').forEach(el=> el.style.display = 'none');
+  }
+  await HRMS.Storage.loadData();
+  HRMS.Render.renderAll();
+  HRMS.Init.wireStaticEvents();
+  document.getElementById('loadingOverlay').style.display = 'none';
+};
+
+// ================================================================
+// Compatibility layer — inline onclick="" handlers in the HTML markup
+// call these by bare global name; kept as thin wrappers, unchanged behavior.
+// ================================================================
+window.exportCSV = HRMS.Export.exportCSV;
+window.closeModal = HRMS.Modal.closeModal;
+window.saveModal = HRMS.Modal.saveModal;
+window.toggleCompany = HRMS.Render.toggleCompany;
+window.openEditModal = HRMS.Modal.openEditModal;
+window.deleteEmployee = HRMS.Modal.deleteEmployee;
+
+HRMS.Init.run();
+</script>
+</body>
+</html>
